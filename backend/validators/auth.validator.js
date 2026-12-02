@@ -12,6 +12,14 @@ const validacionRegistrar = [
         .isStrongPassword().withMessage('Hey! la contraseña debe contener como minimo 8 caracteres, mayúsculas, minúsculas, numeros y al menos un caracter especial')
 ]
 
+const validacionLogin =[
+    body('email')
+        .notEmpty().withMessage('Hey! El email no puede estar vacio'),
+    body('password')
+        .notEmpty().withMessage('Hey! la contraseña es obligatoria')
+]
+
 module.exports = {
-    validacionRegistrar
+    validacionRegistrar,
+    validacionLogin
 }

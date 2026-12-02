@@ -36,6 +36,22 @@ const registrar = async(peticion, respuesta) => {
 
 const login = async(peticion, respuesta) => {
     try{
+        const { email, password } = peticion.body
+
+        const user = await User.findOne({ email: email })
+
+        if(!user) return respuesta.status(404).json({
+            msg: 'Hey! el usuario no aparece en la base de datos'
+        })
+
+        if(password !== user.password) return respuesta.status(400).json({
+            msg: 'Los password de la contraseña no coiciden'
+        })
+
+        return respuesta.status(200).json({
+            msg: 'inicio de sesion exitoso'
+        })
+
 
     } catch{
         return respuesta.status(500).json({
