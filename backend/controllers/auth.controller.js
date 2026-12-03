@@ -1,4 +1,5 @@
 const User = require('./../models/User')
+const bcrypt = require('bcrypt')
 
 const registrar = async(peticion, respuesta) => {
     try{
@@ -6,18 +7,21 @@ const registrar = async(peticion, respuesta) => {
         // const email = peticion.body.email
         // const password = peticion.body.password
 
+        //usando la sintaxis de desestructuracion 
         const { nombre, email, password } = peticion.body
 
         let user = await User.findOne({ email: email })
 
         if(user) return respuesta.status(400).json({
-                msg: 'El usuario ya existe en la base de datos!'
+                msg: `El usuario ${ email } ya existe en la base de datos!`
             })  
+
+        const passwordEncriptado = await bcrypt.hash(password, 10)
 
         user = new User({
             nombre,
             email,
-            password
+            password: passwordEncriptado
         })
 
         await user.save()
@@ -41,10 +45,12 @@ const login = async(peticion, respuesta) => {
         const user = await User.findOne({ email: email })
 
         if(!user) return respuesta.status(404).json({
-            msg: 'Hey! el usuario no aparece en la base de datos'
+            msg: `Hey! El usuario ${ email } no exite en la base de datos`
         })
 
-        if(password !== user.password) return respuesta.status(400).json({
+        const passwordCoinciden = await bcrypt.compare(password, user.password)
+
+        if(!passwordCoinciden) return respuesta.status(400).json({
             msg: 'Los password de la contraseña no coiciden'
         })
 
